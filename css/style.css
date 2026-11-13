@@ -1,0 +1,43 @@
+:root{--magenta:#E83E91;--rosa:#F48BC1;--roxo:#663399;--escuro:#25143D;--branco:#fff;--cinza:#F3F0F6}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,"Segoe UI",sans-serif;background:linear-gradient(160deg,#25143D,#3a1f5c);color:var(--cinza);min-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.8rem 1.5rem;background:var(--escuro);border-bottom:3px solid var(--magenta);position:sticky;top:0;z-index:5}
+.logo{display:flex;align-items:center;gap:.5rem;font-size:1.5rem;color:#fff;text-decoration:none;font-weight:600}
+.logo b{color:var(--rosa)}
+nav a{color:var(--cinza);margin:0 .8rem;text-decoration:none}
+nav a:hover{color:var(--rosa)}
+.counter{background:var(--roxo);padding:.3rem .8rem;border-radius:99px;font-weight:700;margin-right:.6rem}
+main{max-width:1100px;margin:0 auto;padding:1.5rem}
+h1,h2{margin:1rem 0}
+h3{margin:.6rem 0 .3rem}
+
+/* Botões e seus estados visuais */
+.btn{border:0;border-radius:8px;padding:.55rem 1rem;cursor:pointer;font-weight:600;background:var(--roxo);color:#fff;transition:.15s}
+.btn:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.btn:active{transform:none}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--magenta)}
+.btn.danger{background:#8b2447}
+.btn.small{padding:.3rem .6rem;font-size:.8rem}
+
+/* Chips de tipo */
+.type{display:inline-block;color:#fff;border-radius:99px;padding:.1rem .6rem;font-size:.75rem;font-weight:700;text-shadow:0 1px 2px #0006;margin:.1rem}
+
+/* Modal */
+dialog{border:0;border-radius:14px;background:#33204f;color:var(--cinza);width:min(720px,94vw);max-height:90vh;padding:1.5rem;overflow:auto;margin:auto}
+dialog::backdrop{background:#000a}
+.close{position:absolute;right:.8rem;top:.4rem;background:none;border:0;color:#fff;font-size:1.8rem;cursor:pointer}
+form.search{display:flex;gap:.5rem;margin-top:.8rem}
+form.search input{flex:1;padding:.6rem;border-radius:8px;border:2px solid var(--roxo);background:#25143D;color:#fff}
+
+/* Feedback */
+.toast{position:fixed;bottom:1.2rem;left:50%;transform:translate(-50%,120px);background:var(--magenta);color:#fff;padding:.7rem 1.2rem;border-radius:10px;transition:.3s;z-index:20}
+.toast.show{transform:translate(-50%,0)}
+.spinner{width:36px;height:36px;border:4px solid #fff3;border-top-color:var(--magenta);border-radius:50%;animation:spin 1s linear infinite;margin:2rem auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error{color:#ffb3c9;text-align:center;padding:1rem}
+
+/* Barras de estatísticas */
+.stat{display:grid;grid-template-columns:110px 40px 1fr;gap:.5rem;align-items:center;margin:.3rem 0;font-size:.9rem}
+.bar{background:#0004;border-radius:99px;height:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--roxo),var(--magenta))}

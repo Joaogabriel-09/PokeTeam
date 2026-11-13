@@ -1,0 +1,33 @@
+.team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.card{position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--type) 45%,#25143D),#2d1a47);border:2px solid var(--type);border-radius:16px;padding:1rem;text-align:center}
+.card img{width:140px;height:140px;object-fit:contain;filter:drop-shadow(0 6px 8px #0007)}
+.card h3{margin:.3rem 0}
+.dex{position:absolute;left:.8rem;top:.6rem;opacity:.8;font-weight:700}
+.card-actions{display:flex;flex-wrap:wrap;gap:.3rem;justify-content:center;margin-top:.6rem}
+.slot-empty{min-height:290px;border:2px dashed var(--rosa);border-radius:16px;background:#ffffff0a;color:var(--rosa);font-size:3rem;cursor:pointer;transition:.2s}
+.slot-empty:hover{background:#e83e9122;transform:scale(1.02)}
+.pop{animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+
+.result-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.8rem;margin-top:1rem}
+.mini{background:#0003;border-radius:12px;padding:.7rem;text-align:center}
+.mini img{width:96px;height:96px;object-fit:contain}
+.mini .btn{margin-top:.4rem}
+
+.detail-head{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.detail-head img{width:160px;height:160px;object-fit:contain}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.3rem 1rem;font-size:.9rem;margin-top:.5rem}
+
+.evo{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.evo-level{display:flex;flex-direction:column;gap:.5rem}
+.arrow{font-size:1.5rem;color:var(--rosa)}
+.evo .mini.clickable{cursor:pointer}
+.evo .mini.clickable:hover{outline:2px solid var(--magenta)}
+.evo .mini.current{outline:2px solid var(--rosa)}
+
+.panel{background:#ffffff10;border-radius:14px;padding:1rem;margin-bottom:1rem}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}
+.tbl{width:100%;border-collapse:collapse;font-size:.9rem}
+.tbl td,.tbl th{padding:.3rem .5rem;text-align:center;border-bottom:1px solid #fff2}
+.weak{color:#ff7b9c;font-weight:700}.res{color:#7be0a2;font-weight:700}.imm{color:#7bc4ff;font-weight:700}.zero{opacity:.3}
+.empty-state{text-align:center;opacity:.85}

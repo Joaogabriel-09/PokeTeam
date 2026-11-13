@@ -1,0 +1,10 @@
+@media (max-width:800px){
+  .team-grid{grid-template-columns:repeat(2,1fr)}
+  nav{display:none}
+}
+@media (max-width:520px){
+  .team-grid{grid-template-columns:1fr}
+  .topbar{justify-content:center}
+  .stat{grid-template-columns:90px 36px 1fr}
+  .tbl{font-size:.75rem}
+}

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PokeTeam</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/cards.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="#equipe">
+      <!-- Logo inspirada na Master Ball, feita em SVG -->
+      <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+        <circle cx="20" cy="20" r="18" fill="#663399"/>
+        <path d="M2 20A18 18 0 0 1 38 20Z" fill="#E83E91"/>
+        <rect x="2" y="18" width="36" height="4" fill="#25143D"/>
+        <circle cx="20" cy="20" r="6" fill="#fff" stroke="#25143D" stroke-width="3"/>
+      </svg>
+      <span>Poke<b>Team</b></span>
+    </a>
+    <nav><a href="#equipe">Minha Equipe</a><a href="#analise">Análise</a></nav>
+    <div>
+      <span id="counter" class="counter">0/6</span>
+      <button id="btn-add" class="btn primary">+ Adicionar Pokémon</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="equipe">
+      <h1>Minha Equipe</h1>
+      <div id="team-grid" class="team-grid"></div>
+    </section>
+    <section id="analise">
+      <h2>Análise da Equipe</h2>
+      <div id="analysis"></div>
+    </section>
+  </main>
+
+  <dialog id="modal"><button class="close" id="modal-close" aria-label="Fechar">×</button><div id="modal-body"></div></dialog>
+  <div id="toast" class="toast"></div>
+
+  <!-- A ordem importa: cada arquivo usa funções dos anteriores -->
+  <script src="js/api.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/typeAnalysis.js"></script>
+  <script src="js/team.js"></script>
+  <script src="js/evolution.js"></script>
+  <script src="js/pokemon.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
