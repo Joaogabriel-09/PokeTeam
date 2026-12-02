@@ -44,3 +44,10 @@
 .card.is-mega{box-shadow:0 0 18px 2px #e83e9199}
 .card.is-mega.is-shiny{box-shadow:0 0 18px 2px #e83e9199,0 0 24px 4px #ffd86b66}
 .card.is-paradox{box-shadow:0 0 18px 2px #4ac6ffaa}
+
+/* Equipes */
+.team-bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.6rem}
+.team-info{opacity:.85;font-size:.9rem;margin-bottom:1rem}
+select{padding:.5rem;border-radius:8px;border:2px solid var(--roxo);background:#25143D;color:#fff;max-width:100%}
+form.stack{flex-direction:column}
+form.search label{display:flex;flex-direction:column;gap:.3rem;font-size:.9rem}

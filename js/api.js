@@ -7,6 +7,8 @@ const $ = sel => document.querySelector(sel);
 const pad = n => String(n).padStart(3, '0');                       // 7 -> "007"
 const fmt = name => name.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
 const idFromUrl = url => Number(url.split('/').filter(Boolean).pop()); // extrai o id do fim da URL
+// Evita que texto digitado pelo usuário (ex.: nome da equipe) vire HTML
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ---------- Requisição base ----------
 // Verifica o status HTTP, trata erros e guarda a resposta no cache.
@@ -50,12 +52,21 @@ const getPokemon = async query => simplifyPokemon(await fetchJSON(`${API_URL}/po
 const getSpecies = id => fetchJSON(`${API_URL}/pokemon-species/${id}`);
 
 // Busca por número (exata) ou por nome (parcial: "char" acha Charmander, Charizard...).
-async function searchPokemon(query) {
+// dex (opcional): regras do jogo da equipe. Com ele, só aparecem Pokémon disponíveis naquele jogo.
+async function searchPokemon(query, dex = null) {
   const q = query.trim().toLowerCase();
   if (!q) throw new Error('Digite um nome ou número.');
-  if (/^\d+$/.test(q)) return [await getPokemon(q)];
-  const list = await fetchJSON(`${API_URL}/pokemon?limit=1025`); // lista de nomes (1 requisição, em cache)
-  const matches = list.results.filter(r => r.name.includes(q)).slice(0, 6);
-  if (!matches.length) throw new Error(`Nenhum Pokémon encontrado para "${query}".`);
-  return Promise.all(matches.map(r => getPokemon(r.name)));
+  if (/^\d+$/.test(q)) {
+    if (dex && !dex.allowed.has(Number(q))) throw new Error(`O Pokémon #${q} não está disponível neste jogo.`);
+    return [await getPokemon(q)];
+  }
+  let targets;
+  if (dex) {
+    targets = [...dex.entries].filter(([, name]) => name.includes(q)).map(([id]) => id); // ids do Pokédex do jogo
+  } else {
+    const list = await fetchJSON(`${API_URL}/pokemon?limit=1025`); // lista de nomes (1 requisição, em cache)
+    targets = list.results.filter(r => r.name.includes(q)).map(r => r.name);
+  }
+  if (!targets.length) throw new Error(`Nenhum Pokémon encontrado para "${query}"${dex ? ' neste jogo' : ''}.`);
+  return Promise.all(targets.slice(0, 6).map(t => getPokemon(t)));
 }

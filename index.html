@@ -30,6 +30,13 @@
   <main>
     <section id="equipe">
       <h1>Minha Equipe</h1>
+      <div class="team-bar">
+        <select id="team-select" aria-label="Escolher equipe"></select>
+        <button class="btn small" id="btn-new-team">+ Nova equipe</button>
+        <button class="btn small" id="btn-rename-team">Renomear</button>
+        <button class="btn small danger" id="btn-delete-team">Excluir</button>
+      </div>
+      <p id="team-info" class="team-info"></p>
       <div id="team-grid" class="team-grid"></div>
     </section>
     <section id="analise">
@@ -43,6 +50,7 @@
 
   <!-- A ordem importa: cada arquivo usa funções dos anteriores -->
   <script src="js/api.js"></script>
+  <script src="js/games.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/typeAnalysis.js"></script>
   <script src="js/team.js"></script>

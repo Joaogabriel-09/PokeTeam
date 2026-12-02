@@ -36,6 +36,7 @@ img{max-width:100%}
   .stat{grid-template-columns:90px 36px 1fr}
   .result-list{grid-template-columns:repeat(2,1fr)}
   .tbl{font-size:.75rem}
+  .team-bar select{width:100%}
 }
 
 /* Telas de toque não têm "hover": evita botões que ficam "presos" levantados */
