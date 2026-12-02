@@ -37,6 +37,7 @@ async function openParadox(slot) {
     } catch (err) { setModal(`<p class="error">${err.message}</p>`); }
     return;
   }
+  if (!currentRules().paradox) return toast('Formas Paradoxo não existem neste jogo.');
   const names = PARADOX_FORMS[current.baseId] || [];
   if (!names.length) {
     openModal(`<h2>Forma Paradoxo</h2><p class="empty-state panel">${fmt(current.name)} não possui forma Paradoxo.</p>`);
@@ -44,7 +45,12 @@ async function openParadox(slot) {
   }
   openModal('<div class="spinner"></div>');
   try {
-    const forms = await Promise.all(names.map(n => getPokemon(n)));
+    const all = await Promise.all(names.map(n => getPokemon(n)));
+    const forms = all.filter(f => isAllowed(f.speciesId)); // só as que existem no jogo
+    if (!forms.length) {
+      setModal(`<h2>Forma Paradoxo</h2><p class="empty-state panel">${fmt(current.name)} não tem forma Paradoxo disponível neste jogo.</p>`);
+      return;
+    }
     setModal(`<h2>Forma Paradoxo de ${fmt(current.name)}</h2><p>Escolha a forma:</p>
       <div class="result-list">${forms.map(f => `<div class="mini"><img src="${f.image}" alt="${fmt(f.name)}"><div>${fmt(f.name)}</div>
         <small>${paradoxEra(f.name)}</small><div>${f.types.map(typeChip).join('')}</div>

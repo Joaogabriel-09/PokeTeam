@@ -17,6 +17,7 @@ function openSearch(slot) {
   searchSlot = slot;
   const replacing = slot !== null && team[slot];
   openModal(`<h2>${replacing ? 'Substituir' : 'Adicionar'} Pokémon</h2>
+    ${gameDex ? `<small>Só aparecem Pokémon disponíveis em ${esc(gameLabel(activeTeam().game))}.</small>` : ''}
     <form class="search" id="search-form"><input id="search-input" placeholder="Nome ou número (ex.: pikachu, 25)" autocomplete="off">
     <button class="btn primary">Buscar</button></form><div id="search-results"></div>`);
   $('#search-input').focus();
@@ -25,7 +26,7 @@ function openSearch(slot) {
     const box = $('#search-results');
     box.innerHTML = '<div class="spinner"></div>';
     try {
-      const found = await searchPokemon($('#search-input').value);
+      const found = await searchPokemon($('#search-input').value, gameDex);
       box.innerHTML = `<div class="result-list">${found.map(p => `<div class="mini"><img src="${p.image}" alt="${fmt(p.name)}"><div>#${pad(p.id)} ${fmt(p.name)}</div>
         <div>${p.types.map(typeChip).join('')}</div><button class="btn primary small" data-pick="${p.id}">${replacing ? 'Substituir' : 'Adicionar'}</button></div>`).join('')}</div>`;
       box.onclick = async ev => {
@@ -81,9 +82,67 @@ function renderAnalysis() {
       <td class="${r.immune ? 'imm' : 'zero'}">${r.immune}</td><td>${off[i].hitters}</td></tr>`).join('')}</table></div></div>`;
 }
 
-function render() { renderTeamGrid(); renderAnalysis(); }
+function render() { renderTeamBar(); renderTeamGrid(); renderAnalysis(); }
+
+// ---------- Equipes (cada equipe pode seguir as regras de um jogo) ----------
+function renderTeamBar() {
+  $('#team-select').innerHTML = teams.map(t =>
+    `<option value="${t.id}" ${t.id === activeId ? 'selected' : ''}>${esc(t.name)} — ${t.game ? esc(gameLabel(t.game)) : 'Geral'}</option>`).join('');
+  $('#btn-delete-team').disabled = activeId === GENERAL_ID;
+  const yn = v => (v ? '✓' : '✗');
+  const r = currentRules();
+  const t = activeTeam();
+  $('#team-info').textContent = !t.game ? 'Equipe geral: aceita qualquer Pokémon e todas as formas.'
+    : dexError ? 'Não foi possível carregar as regras deste jogo. Recarregue a página.'
+    : `${gameLabel(t.game)}: ${gameDex.allowed.size} Pokémon disponíveis · Mega ${yn(r.mega)} · Primal ${yn(r.primal)} · Paradoxo ${yn(r.paradox)} · Shiny ${yn(r.shiny)} · Itens ${yn(r.items)}`;
+}
+
+function openNewTeam() {
+  const groups = GAMES.map(g => `<optgroup label="${g.label}">${g.games.map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join('')}</optgroup>`).join('');
+  openModal(`<h2>Nova equipe</h2>
+    <form class="search stack" id="team-form">
+      <label>Jogo<select id="new-game"><option value="">Geral (qualquer Pokémon)</option>${groups}</select></label>
+      <label>Nome (opcional)<input id="new-name" maxlength="30" placeholder="Ex.: Minha run de Emerald" autocomplete="off"></label>
+      <button class="btn primary">Criar equipe</button>
+    </form><p class="error" id="team-error"></p>`);
+  $('#team-form').onsubmit = async e => {
+    e.preventDefault();
+    $('#team-error').textContent = 'Carregando as regras do jogo...';
+    try {
+      await createTeam($('#new-name').value.trim(), $('#new-game').value);
+      closeModal(); render(); toast('Equipe criada!');
+    } catch (err) { $('#team-error').textContent = err.message; }
+  };
+}
+
+function openRenameTeam() {
+  openModal(`<h2>Renomear equipe</h2><form class="search" id="rename-form">
+    <input id="rename-input" maxlength="30" value="${esc(activeTeam().name)}" autocomplete="off"><button class="btn primary">Salvar</button></form>`);
+  $('#rename-input').select();
+  $('#rename-form').onsubmit = e => {
+    e.preventDefault();
+    const name = $('#rename-input').value.trim();
+    if (!name) return;
+    renameActiveTeam(name); closeModal(); render(); toast('Equipe renomeada.');
+  };
+}
+
+function confirmDeleteTeam() {
+  openModal(`<h2>Excluir equipe</h2><p>Excluir <b>${esc(activeTeam().name)}</b> e todos os seus Pokémon? Isso não pode ser desfeito.</p><br>
+    <button class="btn danger" id="yes">Excluir</button> <button class="btn" id="no">Cancelar</button>`);
+  $('#no').onclick = closeModal;
+  $('#yes').onclick = async () => { await deleteActiveTeam(); closeModal(); render(); toast('Equipe excluída.'); };
+}
 
 // ---------- Eventos ----------
+$('#team-select').onchange = async e => {
+  $('#team-grid').innerHTML = '<div class="spinner"></div>';
+  try { await switchTeam(e.target.value); } catch (err) { toast(err.message); }
+  render();
+};
+$('#btn-new-team').onclick = openNewTeam;
+$('#btn-rename-team').onclick = openRenameTeam;
+$('#btn-delete-team').onclick = confirmDeleteTeam;
 $('#btn-add').onclick = () => openSearch(null);
 $('#modal-close').onclick = closeModal;
 modal.addEventListener('click', e => { if (e.target === modal) closeModal(); }); // clique no fundo fecha
@@ -96,13 +155,13 @@ $('#team-grid').addEventListener('click', e => {
     add: () => openSearch(slot), replace: () => openSearch(slot),
     shiny: () => { const err = toggleShiny(slot); if (err) toast(err); else toast(team[slot].shiny ? 'Forma shiny ativada ✨' : 'Forma normal'); render(); },
     details: () => showDetails(team[slot].speciesId, team[slot].mega ? team[slot].name : null, team[slot].item),
-    mega: () => openMega(slot), paradox: () => openParadox(slot), item: () => openItems(slot), evolve: () => openEvolution(slot), remove: () => confirmRemove(slot)
+    mega: () => openMega(slot), paradox: () => openParadox(slot), item: () => (currentRules().items ? openItems(slot) : toast('Itens segurados não existem neste jogo.')), evolve: () => openEvolution(slot), remove: () => confirmRemove(slot)
   };
   actions[btn.dataset.action]();
 });
 
 (async function init() {
   $('#team-grid').innerHTML = '<div class="spinner"></div>';
-  await loadTeamFromStorage();
+  await initTeams();
   render();
 })();

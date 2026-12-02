@@ -38,9 +38,12 @@ async function openEvolution(slot) {
   try {
     const tree = await getEvolutionTree(current.speciesId);
     const node = findNode(tree, current.speciesId);
-    const options = node ? await Promise.all(node.children.map(c => getPokemon(c.id))) : [];
+    const children = node ? node.children : [];
+    const available = children.filter(c => isAllowed(c.id)); // só evoluções que existem no jogo da equipe
+    const options = await Promise.all(available.map(c => getPokemon(c.id)));
     if (!options.length) {
-      setModal(`<h2>Evoluir ${fmt(current.name)}</h2><p class="empty-state panel">${fmt(current.name)} não possui evoluções disponíveis.</p>`);
+      const why = children.length ? 'não tem evoluções disponíveis neste jogo' : 'não possui evoluções';
+      setModal(`<h2>Evoluir ${fmt(current.name)}</h2><p class="empty-state panel">${fmt(current.name)} ${why}.</p>`);
       return;
     }
     setModal(`<h2>Evoluir ${fmt(current.name)}</h2><p>Escolha a nova forma:</p>
