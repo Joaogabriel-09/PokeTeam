@@ -19,6 +19,7 @@ h3{margin:.6rem 0 .3rem}
 .btn.primary{background:var(--magenta)}
 .btn.danger{background:#8b2447}
 .btn.small{padding:.3rem .6rem;font-size:.8rem}
+.btn.about{display:inline-flex;align-items:center;gap:.3rem;text-decoration:none;margin-right:.6rem;background:#ffffff1f}
 
 /* Chips de tipo */
 .type{display:inline-block;color:#fff;border-radius:99px;padding:.1rem .6rem;font-size:.75rem;font-weight:700;text-shadow:0 1px 2px #0006;margin:.1rem}

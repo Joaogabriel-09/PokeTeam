@@ -22,6 +22,8 @@ img{max-width:100%}
   .logo{font-size:1.25rem}
   .logo svg{width:30px;height:30px}
   #btn-add{padding:.5rem .7rem;font-size:.85rem}
+  .btn.about span{display:none}   /* no celular o botão vira só o ícone ℹ️ */
+  .btn.about{padding:.5rem .7rem;margin-right:.4rem}
   .btn{min-height:44px}                       /* alvo de toque confortável */
   .card-actions{display:grid;grid-template-columns:1fr 1fr}
   .slot-empty{min-height:110px}
