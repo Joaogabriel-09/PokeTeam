@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sobre o PokeTeam</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/cards.css">
+  <style>
+    .tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0}
+    .tab{background:#ffffff14}.tab[aria-selected="true"]{background:var(--magenta)}
+    .tab-panel{display:none}.tab-panel.active{display:block;animation:pop .3s ease}
+    details{background:#ffffff10;border-radius:10px;padding:.7rem 1rem;margin:.5rem 0}
+    summary{cursor:pointer;font-weight:600}
+    details p,details ul{margin-top:.5rem;font-size:.95rem}
+    ul{padding-left:1.2rem}li{margin:.2rem 0}
+    .hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-top:1rem}
+    .calc{display:flex;flex-wrap:wrap;gap:.8rem;align-items:end}
+    .calc label{display:flex;flex-direction:column;gap:.3rem;font-size:.9rem}
+    .result{font-size:2.2rem;font-weight:800;color:var(--rosa);margin-top:.8rem}
+    code{background:#0004;padding:.1rem .4rem;border-radius:4px}
+    td:first-child{text-align:left}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="index.html">
+      <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#663399"/><path d="M2 20A18 18 0 0 1 38 20Z" fill="#E83E91"/><rect x="2" y="18" width="36" height="4" fill="#25143D"/><circle cx="20" cy="20" r="6" fill="#fff" stroke="#25143D" stroke-width="3"/></svg>
+      <span>Poke<b>Team</b></span>
+    </a>
+    <a class="btn primary" href="index.html" style="text-decoration:none">Abrir o app →</a>
+  </header>
+
+  <main>
+    <h1>Sobre o PokeTeam</h1>
+    <div class="tabs" role="tablist">
+      <button class="btn tab" role="tab" data-tab="visao">🎯 Visão geral</button>
+      <button class="btn tab" role="tab" data-tab="recursos">✨ Recursos</button>
+      <button class="btn tab" role="tab" data-tab="uso">🚀 Como usar</button>
+      <button class="btn tab" role="tab" data-tab="codigo">🧩 Por dentro do código</button>
+      <button class="btn tab" role="tab" data-tab="tipos">🧮 Teste de tipos</button>
+    </div>
+
+    <section id="visao" class="tab-panel">
+      <div class="panel">
+        <h2>Para que serve?</h2>
+        <p>O PokeTeam ajuda você a <b>planejar equipes de até 6 Pokémon</b> e a entender como elas se comportam em batalha, usando os dados da PokeAPI. Ele <b>não julga</b> se a equipe é boa ou ruim: mostra informações para você decidir.</p>
+      </div>
+      <div class="hero">
+        <div class="panel"><h3>🛡️ Defesa</h3><p>Contra quais tipos a equipe tem fraquezas, resistências e imunidades, e quantos Pokémon são afetados.</p></div>
+        <div class="panel"><h3>⚔️ Ofensa</h3><p>Quais tipos a equipe atinge com dano super efetivo e quais ninguém consegue atingir.</p></div>
+        <div class="panel"><h3>🎲 Um jogo, uma equipe</h3><p>Equipes de FireRed, Emerald, Scarlet... só aceitam os Pokémon que existem naquele jogo.</p></div>
+        <div class="panel"><h3>🌍 Equipe Geral</h3><p>Sem restrição nenhuma: qualquer Pokémon, todas as formas. Ideal para Pokémon Champions.</p></div>
+      </div>
+      <div class="panel"><h3>🎓 Projeto educacional</h3><p>Feito só com HTML, CSS e JavaScript puro, com código simples e comentado, para aprender a consumir APIs REST.</p></div>
+    </section>
+
+    <section id="recursos" class="tab-panel">
+      <p>Clique em cada recurso para ver os detalhes:</p>
+      <details><summary>🧩 Várias equipes</summary><p>Crie uma equipe por jogo e troque no seletor. A Equipe Geral sempre existe e não pode ser excluída. Tudo fica salvo no navegador.</p></details>
+      <details><summary>🔎 Busca</summary><p>Por nome (parcial, como "char") ou número da Pokédex. Em equipes de jogo, só aparecem Pokémon daquele jogo.</p></details>
+      <details><summary>🔬 Detalhes do Pokémon</summary><p>Estatísticas em barras, altura, peso, região, geração, linha evolutiva clicável e informações de batalha (fraquezas, resistências, imunidades e vantagens).</p></details>
+      <details><summary>📊 Análise da equipe</summary><p>Funciona desde 1 Pokémon. Mostra distribuição de tipos, principais fraquezas e resistências, imunidades, cobertura ofensiva e pontos de atenção.</p></details>
+      <details><summary>🧬 Evolução manual</summary><p>Escolha a evolução e o Pokémon é trocado no mesmo espaço, mantendo shiny e item. Em equipes de jogo, só aparecem evoluções que existem nele.</p></details>
+      <details><summary>⚡ Mega, Primal e 🌌 Paradoxo</summary><p>Formas alternativas, disponíveis só nos jogos em que existem (Mega: X/Y a Let's Go; Primal: ORAS; Paradoxo: Scarlet/Violet). Dá para reverter à forma normal.</p></details>
+      <details><summary>✨ Shiny e 🎒 itens</summary><p>Alterne a forma shiny de cada card e equipe itens segurados. Red/Blue/Yellow não têm nenhum dos dois.</p></details>
+      <details><summary>📱 Celular</summary><p>Layout responsivo: menu na parte de baixo, botões grandes e janelas que sobem da base da tela.</p></details>
+    </section>
+
+    <section id="uso" class="tab-panel">
+      <div class="panel"><ol style="padding-left:1.2rem">
+        <li>Abra o <code>index.html</code> (precisa de internet para a PokeAPI).</li>
+        <li>Clique em <b>+ Adicionar Pokémon</b> e pesquise por nome ou número.</li>
+        <li>Use os botões do card: Detalhes, Evoluir, Mega, Paradoxo, Shiny, Item, Substituir e Remover.</li>
+        <li>Veja a <b>Análise da Equipe</b> logo abaixo dos cards.</li>
+        <li>Crie equipes de jogos em <b>+ Nova equipe</b>.</li>
+        <li>Pode fechar o navegador: sua equipe continua salva.</li>
+      </ol></div>
+      <a class="btn primary" href="index.html" style="text-decoration:none;display:inline-block">Abrir o app →</a>
+    </section>
+
+    <section id="codigo" class="tab-panel">
+      <p>Cada arquivo tem uma responsabilidade. Clique para ver:</p>
+      <details><summary><code>api.js</code></summary><p>Fala com a PokeAPI: <code>fetch</code>, verificação de erros, cache em memória e busca.</p></details>
+      <details><summary><code>games.js</code></summary><p>Lista de jogos e regras: descobre quais Pokémon existem em cada um e quais recursos estão ligados.</p></details>
+      <details><summary><code>storage.js</code></summary><p>Único arquivo que conhece o LocalStorage. Trocar por um banco de dados no futuro exige mexer só aqui.</p></details>
+      <details><summary><code>typeAnalysis.js</code></summary><p>Tabela de efetividade e cálculos de tipos. Não mexe na tela: dá para testar sozinho (veja a aba "Teste de tipos").</p></details>
+      <details><summary><code>team.js</code></summary><p>Estado das equipes e dos integrantes: adicionar, substituir, remover, shiny, item e formas.</p></details>
+      <details><summary><code>evolution.js</code>, <code>mega.js</code>, <code>paradox.js</code>, <code>items.js</code></summary><p>Cada um cuida de um recurso: consulta os dados e mostra o modal correspondente.</p></details>
+      <details><summary><code>pokemon.js</code></summary><p>Como um Pokémon aparece: card e modal de detalhes.</p></details>
+      <details><summary><code>main.js</code></summary><p>Inicia o app, liga os eventos e monta a análise da equipe.</p></details>
+    </section>
+
+    <section id="tipos" class="tab-panel">
+      <div class="panel">
+        <h3>Calculadora de tipos</h3>
+        <p>Esta calculadora usa o <code>typeAnalysis.js</code> do projeto. Escolha o tipo do ataque e o(s) tipo(s) de quem recebe:</p><br>
+        <div class="calc">
+          <label>Ataque<select id="c-att"></select></label>
+          <label>Tipo 1 do alvo<select id="c-d1"></select></label>
+          <label>Tipo 2 do alvo<select id="c-d2"></select></label>
+        </div>
+        <div id="c-result" class="result"></div>
+        <p id="c-text"></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/typeAnalysis.js"></script>
+  <script>
+    // ----- Abas (guardam a aba escolhida no endereço: sobre.html#codigo) -----
+    const tabs = document.querySelectorAll('.tab');
+    function showTab(id) {
+      if (!document.getElementById(id)) id = 'visao';
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === id));
+      tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.tab === id));
+    }
+    tabs.forEach(t => t.onclick = () => { history.replaceState(null, '', '#' + t.dataset.tab); showTab(t.dataset.tab); });
+    showTab(location.hash.slice(1));
+
+    // ----- Calculadora de tipos -----
+    const opts = (empty) => (empty ? '<option value="">—</option>' : '') + TYPES.map(t => `<option value="${t}">${TYPE_PT[t]}</option>`).join('');
+    const att = document.getElementById('c-att'), d1 = document.getElementById('c-d1'), d2 = document.getElementById('c-d2');
+    att.innerHTML = opts(false); d1.innerHTML = opts(false); d2.innerHTML = opts(true);
+    att.value = 'ice'; d1.value = 'dragon'; d2.value = 'ground'; // exemplo: Gelo contra Garchomp = 4×
+    function calc() {
+      const defenders = [...new Set([d1.value, d2.value].filter(Boolean))];
+      const m = multiplier(att.value, defenders);
+      const label = m === 0 ? 'Imune' : m > 1 ? 'Super efetivo' : m < 1 ? 'Pouco efetivo' : 'Dano normal';
+      document.getElementById('c-result').textContent = `${m}×`;
+      document.getElementById('c-text').textContent = `${label}: ${TYPE_PT[att.value]} contra ${defenders.map(t => TYPE_PT[t]).join('/')}.`;
+    }
+    [att, d1, d2].forEach(s => s.onchange = calc);
+    calc();
+  </script>
+</body>
+</html>
