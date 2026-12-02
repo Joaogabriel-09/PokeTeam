@@ -10,23 +10,27 @@ const chipList = html => html || '<span class="zero">Nenhum</span>';
 const pokemonImage = p => (p.shiny && p.imageShiny ? p.imageShiny : p.image);
 
 function cardHTML(p, slot) {
-  return `<article class="card ${p.shiny ? 'is-shiny' : ''} ${slot === lastChanged ? 'pop' : ''}" style="--type:${TYPE_COLOR[p.types[0]]}" data-slot="${slot}">
-    <span class="dex">#${pad(p.id)}</span>${p.shiny ? '<span class="shiny-badge">✨ Shiny</span>' : ''}
+  return `<article class="card ${p.shiny ? 'is-shiny' : ''} ${p.mega ? 'is-mega' : ''} ${p.paradox ? 'is-paradox' : ''} ${slot === lastChanged ? 'pop' : ''}" style="--type:${TYPE_COLOR[p.types[0]]}" data-slot="${slot}">
+    <span class="dex">#${pad(p.speciesId)}</span>${p.shiny ? '<span class="shiny-badge">✨ Shiny</span>' : ''}
     <img src="${pokemonImage(p)}" alt="${fmt(p.name)}" loading="lazy">
     <h3>${fmt(p.name)}</h3>
     <div>${p.types.map(typeChip).join('')}</div>
+    ${p.item ? `<div class="held">${itemImg(p.item)} ${fmt(p.item)}</div>` : ''}
     <div class="card-actions">
       <button class="btn small" data-action="details">Detalhes</button>
       <button class="btn small" data-action="evolve">Evoluir</button>
+      <button class="btn small ${p.mega ? 'active' : ''}" data-action="mega">${p.mega ? '⚡ Reverter' : '⚡ Mega'}</button>
+      <button class="btn small ${p.paradox ? 'active' : ''}" data-action="paradox">${p.paradox ? '🌌 Reverter' : '🌌 Paradoxo'}</button>
       <button class="btn small ${p.shiny ? 'active' : ''}" data-action="shiny">${p.shiny ? '✨ Normal' : '✨ Shiny'}</button>
+      <button class="btn small" data-action="item">🎒 Item</button>
       <button class="btn small" data-action="replace">Substituir</button>
       <button class="btn small danger" data-action="remove">Remover</button>
     </div></article>`;
 }
 
 function miniHTML(p, extraClass = '') {
-  return `<div class="mini ${extraClass}" data-id="${p.id}"><img src="${p.image}" alt="${fmt(p.name)}">
-    <div>#${pad(p.id)} ${fmt(p.name)}</div><div>${p.types.map(typeChip).join('')}</div></div>`;
+  return `<div class="mini ${extraClass}" data-id="${p.speciesId}"><img src="${p.image}" alt="${fmt(p.name)}">
+    <div>#${pad(p.speciesId)} ${fmt(p.name)}</div><div>${p.types.map(typeChip).join('')}</div></div>`;
 }
 
 function renderTeamGrid() {
@@ -35,11 +39,13 @@ function renderTeamGrid() {
   $('#counter').textContent = `${teamCount()}/6`;
 }
 
-async function showDetails(id) {
+// id = número da espécie | formName = forma Mega (opcional) | itemName = item equipado (opcional)
+async function showDetails(id, formName = null, itemName = null) {
   openModal('<div class="spinner"></div>');
   try {
-    const [p, species, tree] = await Promise.all([getPokemon(id), getSpecies(id), getEvolutionTree(id)]);
+    const [p, species, tree] = await Promise.all([getPokemon(formName || id), getSpecies(id), getEvolutionTree(id)]);
     const levels = await Promise.all(treeLevels(tree).map(l => Promise.all(l.map(n => getPokemon(n.id)))));
+    const itemInfo = itemName ? await getItemInfo(itemName).catch(() => null) : null;
     const [genNumber, region] = GENERATIONS[species.generation.name] || ['?', '?'];
     const total = Object.values(p.stats).reduce((a, b) => a + b, 0);
     const def = defenseProfile(p.types);
@@ -47,16 +53,17 @@ async function showDetails(id) {
 
     setModal(`
       <div class="detail-head"><div><img id="detail-img" src="${p.image}" alt="${fmt(p.name)}">${p.imageShiny ? '<br><button class="btn small" id="shiny-view">✨ Ver shiny</button>' : ''}</div>
-        <div><h2>${fmt(p.name)} <small>#${pad(p.id)}</small></h2><div>${p.types.map(typeChip).join('')}</div>
+        <div><h2>${fmt(p.name)} <small>#${pad(p.speciesId)}</small></h2><div>${p.types.map(typeChip).join('')}</div>
         <div class="info"><span>Altura: ${p.height} m</span><span>Peso: ${p.weight} kg</span><span>Exp. base: ${p.baseExp ?? '—'}</span>
-        <span>Região: ${region}</span><span>Geração: ${genNumber}</span></div></div></div>
+        <span>Região: ${region}</span><span>Geração: ${genNumber}</span></div>
+        ${itemName ? `<p>${itemImg(itemName)} <b>${fmt(itemName)}</b>${itemInfo ? ` — ${itemInfo.effect} <small>(descrição em inglês)</small>` : ''}</p>` : ''}</div></div>
 
       <h3>Estatísticas</h3>
       ${Object.entries(p.stats).map(([k, v]) => `<div class="stat"><span>${STAT_PT[k]}</span><b>${v}</b><div class="bar"><i style="width:${Math.min(v / 255 * 100, 100)}%"></i></div></div>`).join('')}
       <div class="stat"><span><b>Total</b></span><b>${total}</b><span></span></div>
 
       <h3>Linha evolutiva</h3>
-      <div class="evo">${levels.map((lvl, i) => `${i ? '<span class="arrow">→</span>' : ''}<div class="evo-level">${lvl.map(s => miniHTML(s, s.id === p.id ? 'current' : 'clickable')).join('')}</div>`).join('')}</div>
+      <div class="evo">${levels.map((lvl, i) => `${i ? '<span class="arrow">→</span>' : ''}<div class="evo-level">${lvl.map(s => miniHTML(s, s.speciesId === p.speciesId ? 'current' : 'clickable')).join('')}</div>`).join('')}</div>
 
       <h3>Informações de batalha</h3>
       <p><b>Fraquezas</b> (recebe mais dano de):</p><div>${listBy(m => m > 1)}</div>

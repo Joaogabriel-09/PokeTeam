@@ -33,6 +33,7 @@ function fetchJSON(url) {
 function simplifyPokemon(d) {
   return {
     id: d.id,
+    speciesId: idFromUrl(d.species.url), // id da espécie (igual ao id, exceto em formas como Mega)
     name: d.name,
     image: d.sprites.other['official-artwork'].front_default || d.sprites.front_default,
     imageShiny: d.sprites.other['official-artwork'].front_shiny || d.sprites.front_shiny || null, // forma shiny (pode não existir)

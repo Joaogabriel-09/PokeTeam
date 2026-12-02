@@ -3,7 +3,7 @@
 .card img{width:140px;height:140px;object-fit:contain;filter:drop-shadow(0 6px 8px #0007)}
 .card h3{margin:.3rem 0}
 .dex{position:absolute;left:.8rem;top:.6rem;opacity:.8;font-weight:700}
-.card-actions{display:flex;flex-wrap:wrap;gap:.3rem;justify-content:center;margin-top:.6rem}
+.card-actions{display:grid;grid-template-columns:1fr 1fr;gap:.3rem;margin-top:.6rem}
 .slot-empty{min-height:290px;border:2px dashed var(--rosa);border-radius:16px;background:#ffffff0a;color:var(--rosa);font-size:3rem;cursor:pointer;transition:.2s}
 .slot-empty:hover{background:#e83e9122;transform:scale(1.02)}
 .pop{animation:pop .35s ease}
@@ -37,3 +37,10 @@
 .shiny-badge{position:absolute;right:.8rem;top:.6rem;font-size:.75rem;font-weight:700;color:#ffd86b}
 .btn.active{background:#b8860b}
 .table-scroll{overflow-x:auto}
+
+/* Itens e Mega */
+.held{display:flex;align-items:center;justify-content:center;gap:.3rem;font-size:.85rem;margin:.3rem 0}
+.item-img{width:32px;height:32px;image-rendering:pixelated;vertical-align:middle}
+.card.is-mega{box-shadow:0 0 18px 2px #e83e9199}
+.card.is-mega.is-shiny{box-shadow:0 0 18px 2px #e83e9199,0 0 24px 4px #ffd86b66}
+.card.is-paradox{box-shadow:0 0 18px 2px #4ac6ffaa}

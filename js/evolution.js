@@ -33,10 +33,11 @@ function treeLevels(tree) {
 // ---------- Interface: "Evoluir Pokémon" ----------
 async function openEvolution(slot) {
   const current = team[slot];
+  if (current.mega || current.paradox) return toast('Volte à forma normal antes de evoluir.');
   openModal('<div class="spinner"></div>');
   try {
-    const tree = await getEvolutionTree(current.id);
-    const node = findNode(tree, current.id);
+    const tree = await getEvolutionTree(current.speciesId);
+    const node = findNode(tree, current.speciesId);
     const options = node ? await Promise.all(node.children.map(c => getPokemon(c.id))) : [];
     if (!options.length) {
       setModal(`<h2>Evoluir ${fmt(current.name)}</h2><p class="empty-state panel">${fmt(current.name)} não possui evoluções disponíveis.</p>`);
@@ -51,7 +52,7 @@ async function openEvolution(slot) {
       const btn = e.target.closest('[data-evolve]');
       if (!btn) return;
       const chosen = options.find(p => p.id === Number(btn.dataset.evolve));
-      replaceAt(slot, chosen, current.shiny); // mesmo espaço, novo Pokémon (mantém o shiny)
+      replaceAt(slot, chosen, true); // mesmo espaço, novo Pokémon (mantém shiny e item)
       closeModal(); render();
       toast(`${fmt(current.name)} evoluiu para ${fmt(chosen.name)}!`);
     };

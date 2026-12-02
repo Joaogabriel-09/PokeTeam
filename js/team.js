@@ -1,21 +1,43 @@
-// team.js — estado da equipe: adicionar, substituir, remover (sem mexer no DOM).
-let team = Array(6).fill(null); // 6 espaços; cada um tem um Pokémon ou null
+// team.js — estado da equipe: adicionar, substituir, remover, shiny, item e formas alternativas (sem mexer no DOM).
+let team = Array(6).fill(null); // 6 espaços; cada um tem um integrante ou null
 let lastChanged = -1;           // espaço alterado por último (usado na animação)
 
 const teamCount = () => team.filter(Boolean).length;
-const persist = () => saveTeam(team.map(p => (p ? { id: p.id, shiny: p.shiny } : null)));
 
-// Ao abrir o site: lê os IDs salvos e busca os dados na PokeAPI.
+// Nomes de forma Mega ou Primal (ex.: "charizard-mega-x", "kyogre-primal")
+const isMegaName = name => /-(mega|primal)/.test(name);
+
+// Salva só o necessário para reconstruir a equipe depois.
+// id = espécie ORIGINAL | form = nome da forma alternativa (Mega/Primal/Paradoxo) ou null
+const persist = () => saveTeam(team.map(p => (p
+  ? { id: p.baseId, shiny: p.shiny, item: p.item, form: (p.mega || p.paradox) ? p.name : null }
+  : null)));
+
+// Junta os dados da API com as escolhas do usuário (shiny, item, forma alternativa).
+// Em formas alternativas, "pokemon" já são os dados da forma (tipos, status e imagem dela).
+// baseId = espécie original (ex.: Donphan), mesmo quando está na forma Paradoxo (Great Tusk).
+function buildMember(pokemon, { shiny = false, item = null, mega = false, paradox = false, baseId = null } = {}) {
+  return { ...pokemon, shiny: shiny && !!pokemon.imageShiny, item, mega, paradox, baseId: baseId || pokemon.speciesId };
+}
+
+// Ao abrir o site: lê o que foi salvo e busca os dados na PokeAPI.
 async function loadTeamFromStorage() {
   const saved = loadTeam();
   team = await Promise.all(saved.map(s => (s
-    ? getPokemon(s.id).then(p => ({ ...p, shiny: s.shiny && !!p.imageShiny })).catch(() => null)
+    ? getPokemon(s.form || s.id)
+        .then(p => buildMember(p, {
+          shiny: s.shiny, item: s.item, baseId: s.id,
+          mega: !!s.form && isMegaName(s.form),
+          paradox: !!s.form && !isMegaName(s.form)
+        }))
+        .catch(() => null)
     : null)));
 }
 
 // As funções abaixo devolvem uma mensagem de erro (texto) ou null se deu certo.
 function duplicated(pokemon, exceptSlot = -1) {
-  return team.some((m, i) => m && m.id === pokemon.id && i !== exceptSlot);
+  const id = pokemon.baseId || pokemon.speciesId;
+  return team.some((m, i) => m && m.baseId === id && i !== exceptSlot);
 }
 
 function addToTeam(pokemon) {
@@ -26,10 +48,11 @@ function addToTeam(pokemon) {
 }
 
 // Usada para substituir, preencher um espaço específico e evoluir.
-// keepShiny: na evolução, mantém a forma shiny do Pokémon anterior.
-function replaceAt(slot, pokemon, keepShiny = false) {
+// keepExtras: na evolução, mantém o shiny e o item do Pokémon anterior.
+function replaceAt(slot, pokemon, keepExtras = false) {
   if (duplicated(pokemon, slot)) return 'Esse Pokémon já está na equipe.';
-  team[slot] = { ...pokemon, shiny: keepShiny && !!pokemon.imageShiny };
+  const old = team[slot];
+  team[slot] = buildMember(pokemon, keepExtras && old ? { shiny: old.shiny, item: old.item } : {});
   lastChanged = slot;
   persist();
   return null;
@@ -44,6 +67,24 @@ function toggleShiny(slot) {
   persist();
   return null;
 }
+
+// Equipa (ou remove, com null) o item segurado.
+function setItem(slot, itemName) {
+  team[slot].item = itemName;
+  lastChanged = slot;
+  persist();
+}
+
+// Troca para uma forma alternativa (kind = 'mega' ou 'paradox') ou volta ao normal (formName = null).
+async function setAltForm(slot, formName, kind = null) {
+  const p = team[slot];
+  const form = await getPokemon(formName || p.baseId);
+  team[slot] = buildMember(form, { shiny: p.shiny, item: p.item, baseId: p.baseId, mega: kind === 'mega', paradox: kind === 'paradox' });
+  lastChanged = slot;
+  persist();
+}
+
+const setMegaForm = (slot, formName) => setAltForm(slot, formName, formName ? 'mega' : null);
 
 function removeAt(slot) {
   team[slot] = null;

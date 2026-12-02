@@ -95,7 +95,8 @@ $('#team-grid').addEventListener('click', e => {
   const actions = {
     add: () => openSearch(slot), replace: () => openSearch(slot),
     shiny: () => { const err = toggleShiny(slot); if (err) toast(err); else toast(team[slot].shiny ? 'Forma shiny ativada ✨' : 'Forma normal'); render(); },
-    details: () => showDetails(team[slot].id), evolve: () => openEvolution(slot), remove: () => confirmRemove(slot)
+    details: () => showDetails(team[slot].speciesId, team[slot].mega ? team[slot].name : null, team[slot].item),
+    mega: () => openMega(slot), paradox: () => openParadox(slot), item: () => openItems(slot), evolve: () => openEvolution(slot), remove: () => confirmRemove(slot)
   };
   actions[btn.dataset.action]();
 });
