@@ -3,12 +3,14 @@ let team = Array(6).fill(null); // 6 espaços; cada um tem um Pokémon ou null
 let lastChanged = -1;           // espaço alterado por último (usado na animação)
 
 const teamCount = () => team.filter(Boolean).length;
-const persist = () => saveTeam(team.map(p => (p ? p.id : null)));
+const persist = () => saveTeam(team.map(p => (p ? { id: p.id, shiny: p.shiny } : null)));
 
 // Ao abrir o site: lê os IDs salvos e busca os dados na PokeAPI.
 async function loadTeamFromStorage() {
-  const ids = loadTeam();
-  team = await Promise.all(ids.map(id => (id ? getPokemon(id).catch(() => null) : null)));
+  const saved = loadTeam();
+  team = await Promise.all(saved.map(s => (s
+    ? getPokemon(s.id).then(p => ({ ...p, shiny: s.shiny && !!p.imageShiny })).catch(() => null)
+    : null)));
 }
 
 // As funções abaixo devolvem uma mensagem de erro (texto) ou null se deu certo.
@@ -24,9 +26,20 @@ function addToTeam(pokemon) {
 }
 
 // Usada para substituir, preencher um espaço específico e evoluir.
-function replaceAt(slot, pokemon) {
+// keepShiny: na evolução, mantém a forma shiny do Pokémon anterior.
+function replaceAt(slot, pokemon, keepShiny = false) {
   if (duplicated(pokemon, slot)) return 'Esse Pokémon já está na equipe.';
-  team[slot] = pokemon;
+  team[slot] = { ...pokemon, shiny: keepShiny && !!pokemon.imageShiny };
+  lastChanged = slot;
+  persist();
+  return null;
+}
+
+// Alterna entre a forma normal e a shiny.
+function toggleShiny(slot) {
+  const p = team[slot];
+  if (!p.imageShiny) return `${fmt(p.name)} não tem forma shiny disponível.`;
+  p.shiny = !p.shiny;
   lastChanged = slot;
   persist();
   return null;

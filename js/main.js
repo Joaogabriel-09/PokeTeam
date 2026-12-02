@@ -76,9 +76,9 @@ function renderAnalysis() {
       <li>Tipos com mais Pokémon fracos do que resistentes/imunes: ${chipList(risks.map(r => `${typeChip(r.type)}<small>${r.weak} fracos</small>`).join(''))}</li>
       <li>Tipos repetidos em 3 ou mais integrantes: ${chipList(repeated.map(([t, c]) => `${typeChip(t)}<small>${c}×</small>`).join(''))}</li>
       <li>Espaços livres: ${6 - members.length}</li></ul></div>
-    <div class="panel"><h3>Defesa por tipo de ataque</h3><table class="tbl"><tr><th>Tipo</th><th>Fracos</th><th>Resistem</th><th>Imunes</th><th>Atingem (ofensa)</th></tr>
+    <div class="panel"><h3>Defesa por tipo de ataque</h3><div class="table-scroll"><table class="tbl"><tr><th>Tipo</th><th>Fracos</th><th>Resistem</th><th>Imunes</th><th>Atingem (ofensa)</th></tr>
       ${def.map((r, i) => `<tr><td>${typeChip(r.type)}</td><td class="${r.weak ? 'weak' : 'zero'}">${r.weak}</td><td class="${r.resist ? 'res' : 'zero'}">${r.resist}</td>
-      <td class="${r.immune ? 'imm' : 'zero'}">${r.immune}</td><td>${off[i].hitters}</td></tr>`).join('')}</table></div>`;
+      <td class="${r.immune ? 'imm' : 'zero'}">${r.immune}</td><td>${off[i].hitters}</td></tr>`).join('')}</table></div></div>`;
 }
 
 function render() { renderTeamGrid(); renderAnalysis(); }
@@ -94,6 +94,7 @@ $('#team-grid').addEventListener('click', e => {
   const slot = Number(btn.closest('[data-slot]').dataset.slot);
   const actions = {
     add: () => openSearch(slot), replace: () => openSearch(slot),
+    shiny: () => { const err = toggleShiny(slot); if (err) toast(err); else toast(team[slot].shiny ? 'Forma shiny ativada ✨' : 'Forma normal'); render(); },
     details: () => showDetails(team[slot].id), evolve: () => openEvolution(slot), remove: () => confirmRemove(slot)
   };
   actions[btn.dataset.action]();

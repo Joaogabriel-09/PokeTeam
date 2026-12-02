@@ -31,3 +31,9 @@
 .tbl td,.tbl th{padding:.3rem .5rem;text-align:center;border-bottom:1px solid #fff2}
 .weak{color:#ff7b9c;font-weight:700}.res{color:#7be0a2;font-weight:700}.imm{color:#7bc4ff;font-weight:700}.zero{opacity:.3}
 .empty-state{text-align:center;opacity:.85}
+
+/* Forma shiny */
+.card.is-shiny{box-shadow:0 0 18px 2px #ffd86b88;border-color:#ffd86b}
+.shiny-badge{position:absolute;right:.8rem;top:.6rem;font-size:.75rem;font-weight:700;color:#ffd86b}
+.btn.active{background:#b8860b}
+.table-scroll{overflow-x:auto}

@@ -35,6 +35,7 @@ function simplifyPokemon(d) {
     id: d.id,
     name: d.name,
     image: d.sprites.other['official-artwork'].front_default || d.sprites.front_default,
+    imageShiny: d.sprites.other['official-artwork'].front_shiny || d.sprites.front_shiny || null, // forma shiny (pode não existir)
     types: d.types.map(t => t.type.name),
     stats: Object.fromEntries(d.stats.map(s => [s.stat.name, s.base_stat])),
     height: d.height / 10,   // decímetros -> metros

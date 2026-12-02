@@ -1,10 +1,45 @@
-@media (max-width:800px){
+/* Responsividade: tablet (até 900px) e celular (até 800px / 520px) */
+html{-webkit-text-size-adjust:100%}
+img{max-width:100%}
+
+@media (max-width:900px){
   .team-grid{grid-template-columns:repeat(2,1fr)}
-  nav{display:none}
+  main{padding:1rem}
 }
+
+@media (max-width:800px){
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .topbar{padding:.6rem 1rem}
+  /* o menu vira uma barra fixa na parte de baixo, fácil de alcançar com o polegar */
+  nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:var(--escuro);border-top:3px solid var(--magenta);padding:.4rem 0 calc(.4rem + env(safe-area-inset-bottom));z-index:6}
+  nav a{margin:0;padding:.6rem 1.2rem;font-weight:600}
+  .toast{bottom:5rem}
+}
+
 @media (max-width:520px){
   .team-grid{grid-template-columns:1fr}
-  .topbar{justify-content:center}
+  .topbar{gap:.5rem}
+  .logo{font-size:1.25rem}
+  .logo svg{width:30px;height:30px}
+  #btn-add{padding:.5rem .7rem;font-size:.85rem}
+  .btn{min-height:44px}                       /* alvo de toque confortável */
+  .card-actions{display:grid;grid-template-columns:1fr 1fr}
+  .card-actions .danger{grid-column:1/-1}
+  .slot-empty{min-height:110px}
+  /* modal vira uma "gaveta" que sobe da parte de baixo da tela */
+  dialog{width:100vw;max-width:100vw;max-height:92vh;margin:auto 0 0;border-radius:18px 18px 0 0;padding:1.2rem 1rem}
+  .close{font-size:2.2rem;padding:0 .5rem}
+  .detail-head{justify-content:center;text-align:center}
+  form.search{flex-direction:column}
+  .evo{flex-direction:column;align-items:stretch}
+  .evo .arrow{transform:rotate(90deg);text-align:center}
+  .evo-level{flex-direction:row;flex-wrap:wrap;justify-content:center}
   .stat{grid-template-columns:90px 36px 1fr}
+  .result-list{grid-template-columns:repeat(2,1fr)}
   .tbl{font-size:.75rem}
+}
+
+/* Telas de toque não têm "hover": evita botões que ficam "presos" levantados */
+@media (hover:none){
+  .btn:hover,.slot-empty:hover{transform:none;filter:none}
 }

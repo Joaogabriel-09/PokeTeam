@@ -6,15 +6,19 @@ const typeChip = t => `<span class="type" style="background:${TYPE_COLOR[t]}">${
 const typeChipX = (t, m) => `${typeChip(t)}<small>×${m}</small>`;
 const chipList = html => html || '<span class="zero">Nenhum</span>';
 
+// Escolhe a imagem certa conforme a forma (normal ou shiny)
+const pokemonImage = p => (p.shiny && p.imageShiny ? p.imageShiny : p.image);
+
 function cardHTML(p, slot) {
-  return `<article class="card ${slot === lastChanged ? 'pop' : ''}" style="--type:${TYPE_COLOR[p.types[0]]}" data-slot="${slot}">
-    <span class="dex">#${pad(p.id)}</span>
-    <img src="${p.image}" alt="${fmt(p.name)}" loading="lazy">
+  return `<article class="card ${p.shiny ? 'is-shiny' : ''} ${slot === lastChanged ? 'pop' : ''}" style="--type:${TYPE_COLOR[p.types[0]]}" data-slot="${slot}">
+    <span class="dex">#${pad(p.id)}</span>${p.shiny ? '<span class="shiny-badge">✨ Shiny</span>' : ''}
+    <img src="${pokemonImage(p)}" alt="${fmt(p.name)}" loading="lazy">
     <h3>${fmt(p.name)}</h3>
     <div>${p.types.map(typeChip).join('')}</div>
     <div class="card-actions">
       <button class="btn small" data-action="details">Detalhes</button>
       <button class="btn small" data-action="evolve">Evoluir</button>
+      <button class="btn small ${p.shiny ? 'active' : ''}" data-action="shiny">${p.shiny ? '✨ Normal' : '✨ Shiny'}</button>
       <button class="btn small" data-action="replace">Substituir</button>
       <button class="btn small danger" data-action="remove">Remover</button>
     </div></article>`;
@@ -42,7 +46,7 @@ async function showDetails(id) {
     const listBy = test => chipList(TYPES.filter(t => test(def[t])).map(t => typeChipX(t, def[t])).join(''));
 
     setModal(`
-      <div class="detail-head"><img src="${p.image}" alt="${fmt(p.name)}">
+      <div class="detail-head"><div><img id="detail-img" src="${p.image}" alt="${fmt(p.name)}">${p.imageShiny ? '<br><button class="btn small" id="shiny-view">✨ Ver shiny</button>' : ''}</div>
         <div><h2>${fmt(p.name)} <small>#${pad(p.id)}</small></h2><div>${p.types.map(typeChip).join('')}</div>
         <div class="info"><span>Altura: ${p.height} m</span><span>Peso: ${p.weight} kg</span><span>Exp. base: ${p.baseExp ?? '—'}</span>
         <span>Região: ${region}</span><span>Geração: ${genNumber}</span></div></div></div>
@@ -60,6 +64,17 @@ async function showDetails(id) {
       <p><b>Imunidades</b>:</p><div>${listBy(m => m === 0)}</div>
       <p><b>Dano super efetivo contra</b> (vantagem ofensiva pelos seus tipos):</p>
       <div>${chipList(offenseTargets(p.types).map(typeChip).join(''))}</div>`);
+
+    // Botão que só alterna a imagem exibida aqui (não altera a equipe)
+    const viewBtn = $('#shiny-view');
+    if (viewBtn) {
+      let showingShiny = false;
+      viewBtn.onclick = () => {
+        showingShiny = !showingShiny;
+        $('#detail-img').src = showingShiny ? p.imageShiny : p.image;
+        viewBtn.textContent = showingShiny ? 'Ver normal' : '✨ Ver shiny';
+      };
+    }
 
     // Clicar em outro estágio abre os detalhes dele
     $('#modal-body').onclick = e => {

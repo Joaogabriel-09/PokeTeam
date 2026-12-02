@@ -51,7 +51,7 @@ async function openEvolution(slot) {
       const btn = e.target.closest('[data-evolve]');
       if (!btn) return;
       const chosen = options.find(p => p.id === Number(btn.dataset.evolve));
-      replaceAt(slot, chosen); // mesmo espaço, novo Pokémon
+      replaceAt(slot, chosen, current.shiny); // mesmo espaço, novo Pokémon (mantém o shiny)
       closeModal(); render();
       toast(`${fmt(current.name)} evoluiu para ${fmt(chosen.name)}!`);
     };
